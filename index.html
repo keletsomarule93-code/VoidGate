@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOIDGATE — Cyber Strategy</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════ MENU SCREEN -->
+  <div id="screen-menu" class="screen active">
+    <div class="menu-bg"></div>
+    <div class="scanline"></div>
+
+    <div class="menu-container">
+      <div class="logo-wrap">
+        <div class="logo-glitch" data-text="VOIDGATE">VOIDGATE</div>
+        <div class="logo-sub">CYBER STRATEGY / v2.0</div>
+      </div>
+
+      <div class="menu-panel">
+        <div class="panel-label">SELECT MODE</div>
+
+        <button class="btn-neon" id="btn-pvp">
+          <span class="btn-icon">⚔</span>
+          <span>PLAYER VS PLAYER</span>
+        </button>
+
+        <button class="btn-neon" id="btn-ai">
+          <span class="btn-icon">🤖</span>
+          <span>PLAYER VS AI</span>
+        </button>
+
+        <div id="ai-options" class="ai-options hidden">
+          <div class="panel-label small">AI DIFFICULTY</div>
+          <div class="difficulty-btns">
+            <button class="btn-diff active" data-diff="easy">EASY</button>
+            <button class="btn-diff" data-diff="medium">MEDIUM</button>
+            <button class="btn-diff" data-diff="hard">HARD</button>
+          </div>
+        </div>
+
+        <button class="btn-neon secondary" id="btn-how">
+          <span class="btn-icon">?</span>
+          <span>HOW TO PLAY</span>
+        </button>
+      </div>
+
+      <div class="menu-footer">
+        <label class="toggle-wrap">
+          <input type="checkbox" id="sound-toggle" checked />
+          <span class="toggle-slider"></span>
+          <span class="toggle-label">SOUND FX</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ HOW TO PLAY -->
+  <div id="screen-howto" class="screen">
+    <div class="menu-bg"></div>
+    <div class="scanline"></div>
+    <div class="howto-container">
+      <h2 class="howto-title">HOW TO PLAY</h2>
+      <div class="howto-grid">
+        <div class="howto-card">
+          <div class="howto-icon">🎯</div>
+          <h3>OBJECTIVE</h3>
+          <p>Reach the opposite side of the board before your opponent does.</p>
+        </div>
+        <div class="howto-card">
+          <div class="howto-icon">🚶</div>
+          <h3>MOVEMENT</h3>
+          <p>Move one tile orthogonally per turn. Jump over adjacent opponents. Diagonal jumps when blocked.</p>
+        </div>
+        <div class="howto-card">
+          <div class="howto-icon">🧱</div>
+          <h3>WALLS</h3>
+          <p>Each player has 10 walls. Place walls between tiles to redirect opponents. Cannot fully trap anyone.</p>
+        </div>
+        <div class="howto-card">
+          <div class="howto-icon">⚡</div>
+          <h3>STRATEGY</h3>
+          <p>Balance racing forward vs. blocking your opponent. Use walls wisely — you only get 10!</p>
+        </div>
+      </div>
+      <div class="howto-controls">
+        <h3>CONTROLS</h3>
+        <p><strong>Click highlighted tile</strong> → Move player</p>
+        <p><strong>Click wall slot</strong> → Place wall (toggle H/V first)</p>
+        <p><strong>H / V buttons</strong> → Switch wall orientation</p>
+      </div>
+      <button class="btn-neon" id="btn-back-menu">← BACK</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ GAME SCREEN -->
+  <div id="screen-game" class="screen">
+    <div class="scanline"></div>
+
+    <!-- Header bar -->
+    <div class="game-header">
+      <button class="btn-sm" id="btn-menu-exit">MENU</button>
+      <div class="game-title-sm">VOIDGATE</div>
+      <div class="header-right">
+        <label class="toggle-wrap sm">
+          <input type="checkbox" id="sound-toggle-game" checked />
+          <span class="toggle-slider"></span>
+          <span class="toggle-label">SFX</span>
+        </label>
+        <button class="btn-sm" id="btn-undo">UNDO</button>
+        <button class="btn-sm" id="btn-restart">RESTART</button>
+      </div>
+    </div>
+
+    <!-- Main layout -->
+    <div class="game-layout">
+
+      <!-- Player 1 panel (left) -->
+      <div class="player-panel" id="panel-p1">
+        <div class="player-name p1">PLAYER 1</div>
+        <div class="player-piece-preview p1-color">▲</div>
+        <div class="walls-label">WALLS</div>
+        <div class="walls-display" id="walls-p1"></div>
+        <div class="wall-orient-ctrl" id="wall-ctrl-p1">
+          <div class="orient-label">PLACE WALL</div>
+          <div class="orient-btns">
+            <button class="btn-orient active" id="p1-h" data-orient="H">━ H</button>
+            <button class="btn-orient" id="p1-v" data-orient="V">┃ V</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Board wrapper -->
+      <div class="board-wrapper">
+        <div class="turn-indicator" id="turn-indicator">PLAYER 1'S TURN</div>
+        <canvas id="board-canvas"></canvas>
+        <div class="board-ui-overlay" id="board-overlay"></div>
+      </div>
+
+      <!-- Player 2 panel (right) -->
+      <div class="player-panel" id="panel-p2">
+        <div class="player-name p2">PLAYER 2</div>
+        <div class="player-piece-preview p2-color">▼</div>
+        <div class="walls-label">WALLS</div>
+        <div class="walls-display" id="walls-p2"></div>
+        <div class="wall-orient-ctrl" id="wall-ctrl-p2">
+          <div class="orient-label">PLACE WALL</div>
+          <div class="orient-btns">
+            <button class="btn-orient active" id="p2-h" data-orient="H">━ H</button>
+            <button class="btn-orient" id="p2-v" data-orient="V">┃ V</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Move history sidebar -->
+    <div class="history-panel">
+      <div class="history-title">MOVE LOG</div>
+      <div class="history-list" id="history-list"></div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ VICTORY SCREEN -->
+  <div id="screen-victory" class="screen">
+    <div class="menu-bg"></div>
+    <div class="scanline"></div>
+    <div class="victory-container">
+      <div class="victory-flash"></div>
+      <div class="victory-title" id="victory-title">PLAYER 1 WINS!</div>
+      <div class="victory-sub">THE GATE IS YOURS</div>
+      <div class="victory-stats" id="victory-stats"></div>
+      <div class="victory-btns">
+        <button class="btn-neon" id="btn-play-again">▶ PLAY AGAIN</button>
+        <button class="btn-neon secondary" id="btn-to-menu">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
